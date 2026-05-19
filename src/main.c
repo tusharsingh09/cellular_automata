@@ -24,6 +24,7 @@ uint8_t app_flags = 1;
 // 3 -> activate in next iteration
 // 4 -> kill in next iteratoin
 static uint8_t cells[GRID_X][GRID_Y] = { 2 };
+static uint8_t next_cells[GRID_X][GRID_Y] = { 2 };
 
 static void draw_cells(void);
 
@@ -137,6 +138,8 @@ static void clear_grid(void){
 }
 
 static void run_simulation(void){
+    memcpy(next_cells, cells, sizeof(cells));
+
     if(!sim_running) return;
     uint8_t n; // neighbours
     for(uint8_t i = 0; i < GRID_X; i++)
@@ -154,20 +157,22 @@ static void run_simulation(void){
                 n += check_bottom_left(i, j);
 
                 if(cells[i][j] == 1){
-                    if(n < 2) cells[i][j] = 4;
-                    else if(n == 2 || n == 3);
-                    else if(n > 3) cells[i][j] = 4;
+                    if(n < 2) next_cells[i][j] = 4;
+                    else if(n == 2 || n == 3) next_cells[i][j] = 1;
+                    else if(n > 3) next_cells[i][j] = 4;
                 } else if(cells[i][j] == 2){
-                    if(n == 3) cells[i][j] = 3;
+                    if(n == 3) next_cells[i][j] = 3;
                 }
             }
         }
 
     for(uint8_t i = 0; i < GRID_X; i++)
         for(uint8_t j = 0; j < GRID_Y; j++){
-            if(cells[i][j] == 3) cells[i][j] = 1;
-            else if(cells[i][j] == 4) cells[i][j] = 2;
+            if(next_cells[i][j] == 3) next_cells[i][j] = 1;
+            else if(next_cells[i][j] == 4) next_cells[i][j] = 2;
         }
+    
+    memcpy(cells, next_cells, sizeof(next_cells));
 }
 
 static inline uint8_t check_left(uint8_t x, uint8_t y){
